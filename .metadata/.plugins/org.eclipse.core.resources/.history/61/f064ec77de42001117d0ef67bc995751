@@ -1,0 +1,55 @@
+package controller;
+
+import repository.UserRepository;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import entity.User;
+
+import java.util.*;
+
+@RestController
+@RequestMapping("/api/auth")
+@CrossOrigin(origins = "*")
+public class AuthController {
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @PostMapping("/register")
+    public Map<String, Object> register(@RequestBody User user) {
+        Map<String, Object> response = new HashMap<>();
+
+        if (userRepository.findByEmail(user.getEmail()).isPresent()) {
+            response.put("success", false);
+            response.put("message", "Email already exists");
+            return response;
+        }
+
+        User savedUser = userRepository.save(user);
+
+        response.put("success", true);
+        response.put("message", "Registration successful");
+        response.put("user", savedUser);
+        return response;
+    }
+
+    @PostMapping("/login")
+    public Map<String, Object> login(@RequestBody User loginUser) {
+        Map<String, Object> response = new HashMap<>();
+
+        Optional<User> user = userRepository.findByEmail(loginUser.getEmail());
+
+        if (user.isPresent() && user.get().getPassword().equals(loginUser.getPassword())) {
+            response.put("success", true);
+            response.put("message", "Login successful");
+            response.put("user", user.get());
+        } else {
+            response.put("success", false);
+            response.put("message", "Invalid email or password");
+        }
+
+        return response;
+    }
+}
